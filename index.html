@@ -3395,7 +3395,7 @@
 <h4 class="reset-highlight-title">Eligibility</h4>
 <ul>
 <li>Bachelor's degree or above</li>
-<li>Between 30–40 years old</li>
+<li>At a meaningful point of leadership transition</li>
 <li>In a decision-making position</li>
 <li>A clear, personal motivation</li>
 <li>The courage to sit in discomfort</li>
@@ -3506,7 +3506,7 @@
 <div class="t-content">
 <div class="when">November</div>
 <h3>Closing &amp; Graduation</h3>
-<div class="dates">Paris · Mon 11 – Sat 20</div>
+<div class="dates">Paris · Mon 15 to Sat 20</div>
 </div>
 </div>
 </div>
@@ -3803,93 +3803,6 @@
 </script>
 <script>
 (function(){
-  if(window.RESETJotformSubmit) return;
-
-  window.RESETJotformSubmit = function(formId, fields, thankYouUrl, button, statusEl){
-    var frameName = 'reset_jotform_' + formId + '_' + Date.now();
-    var frame = document.createElement('iframe');
-    frame.name = frameName;
-    frame.setAttribute('aria-hidden', 'true');
-    frame.tabIndex = -1;
-    frame.style.display = 'none';
-
-    var postForm = document.createElement('form');
-    postForm.method = 'post';
-    postForm.action = 'https://submit.jotformeu.com/submit/' + formId + '/';
-    postForm.target = frameName;
-    postForm.acceptCharset = 'utf-8';
-    postForm.style.display = 'none';
-
-    function addField(name, value){
-      var input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = name;
-      input.value = value == null ? '' : String(value);
-      postForm.appendChild(input);
-    }
-
-    addField('formID', formId);
-    addField('simple_spc', formId + '-' + formId);
-    addField('website', '');
-    Object.keys(fields).forEach(function(name){
-      var value = fields[name];
-      if(Array.isArray(value)){
-        value.forEach(function(item){ addField(name, item); });
-      }else{
-        addField(name, value);
-      }
-    });
-
-    var originalButtonText = button ? button.textContent : '';
-    if(button){
-      button.disabled = true;
-      button.textContent = 'Sending…';
-    }
-    if(statusEl){
-      statusEl.textContent = '';
-      statusEl.classList.remove('show');
-    }
-
-    document.body.appendChild(frame);
-    document.body.appendChild(postForm);
-
-    var submittedAt = 0;
-    var finished = false;
-    function finish(){
-      if(finished) return;
-      finished = true;
-      window.location.href = thankYouUrl;
-    }
-
-    frame.addEventListener('load', function(){
-      if(submittedAt && Date.now() - submittedAt > 250){
-        window.setTimeout(finish, 120);
-      }
-    });
-
-    try{
-      submittedAt = Date.now();
-      postForm.submit();
-      // Fallback in case Jotform's response cannot be rendered inside the hidden frame.
-      window.setTimeout(finish, 3500);
-    }catch(err){
-      if(button){
-        button.disabled = false;
-        button.textContent = originalButtonText;
-      }
-      if(statusEl){
-        statusEl.textContent = 'We could not send your submission. Please try again.';
-        statusEl.classList.add('show');
-      }else{
-        alert('We could not send your message. Please try again.');
-      }
-      try{ postForm.remove(); frame.remove(); }catch(cleanupErr){}
-    }
-  };
-})();
-</script>
-<script>
-(function(){
   const flow = document.getElementById('nomination-request-form');
   const triggers = document.querySelectorAll('.js-open-candidate-flow');
   const continueBtn = document.getElementById('flowContinueToForm');
@@ -3951,8 +3864,6 @@
 
   if(form) form.addEventListener('submit', function(e){
     e.preventDefault();
-    if(!form.reportValidity()) return;
-
     const status = document.getElementById('flowStatusMsg');
     if(whyNominated && sentenceCount(whyNominated.value) > 5){
       if(status){
@@ -3962,24 +3873,9 @@
       whyNominated.focus();
       return;
     }
-
-    const data = new FormData(form);
-    const consentText = "I confirm I have this person's permission to be contacted about nominating me, and I agree that École des Ponts Business School and Progressio Foundation may use the information above to process this request.";
-    window.RESETJotformSubmit(
-      '262711841958061',
-      {
-        'q2_textbox0': data.get('cand-name') || '',
-        'q3_email1': data.get('cand-email') || '',
-        'q4_textbox2': data.get('nom-name') || '',
-        'q5_email3': data.get('nom-email') || '',
-        'q6_textbox4': data.get('nom-relationship') || '',
-        'q7_textarea5': data.get('why-nominated') || '',
-        'q8_checkbox6[]': data.get('consent') ? [consentText] : []
-      },
-      './thank-you-candidate.html',
-      form.querySelector('button[type="submit"]'),
-      status
-    );
+    // Preserve the current front-end-only form behavior, then move to the RESET thank-you experience.
+    this.reset();
+    window.location.href = './thank-you-candidate.html';
   });
 })();
 </script>
@@ -4008,7 +3904,7 @@
 <textarea id="resetContactComment" name="comment" required=""></textarea>
 </div>
 <button class="btn reset-contact-submit" type="submit">Submit</button>
-<p class="reset-contact-helper">Your message will be sent securely to the RESET team.</p>
+<p class="reset-contact-helper">Submitting will prepare an email for info@pontsbschool.com. Please send it from your email application to complete your message.</p>
 </form>
 </div>
 </div>
@@ -4058,19 +3954,28 @@
     if(!form.reportValidity()) return;
 
     const data = new FormData(form);
-    window.RESETJotformSubmit(
-      '262712528820052',
-      {
-        'q2_textbox0': data.get('name') || '',
-        'q3_radio1': data.get('role') || '',
-        'q4_email2': data.get('email') || '',
-        'q5_textarea3': data.get('comment') || '',
-        'q6_textbox4': 'Candidate page'
-      },
-      './thank-you-contact-candidate.html',
-      form.querySelector('button[type="submit"]'),
-      null
-    );
+    const body = [
+      'Name: ' + (data.get('name') || ''),
+      'Role: ' + (data.get('role') || ''),
+      'Email address: ' + (data.get('email') || ''),
+      '',
+      'Comment:',
+      (data.get('comment') || '')
+    ].join('\\n');
+
+    const mailto = 'mailto:info@pontsbschool.com'
+      + '?subject=' + encodeURIComponent('RESET Contact form:')
+      + '&body=' + encodeURIComponent(body);
+
+    // Keep the current email-based contact workflow, then show a branded thank-you page.
+    const mailLink = document.createElement('a');
+    mailLink.href = mailto;
+    mailLink.style.display = 'none';
+    document.body.appendChild(mailLink);
+    mailLink.click();
+    window.setTimeout(function(){
+      window.location.href = './thank-you-contact-candidate.html';
+    }, 450);
   });
 
   if(location.hash === '#reset-contact-form'){
